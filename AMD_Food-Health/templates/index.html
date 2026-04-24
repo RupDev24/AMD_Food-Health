@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NutriTrack - Smart Food & Health Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js for visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="dashboard-body">
+    <nav class="sidebar">
+        <div class="logo">
+            <i class="fa-solid fa-leaf"></i> NutriTrack
+        </div>
+        <ul class="nav-links">
+            <li class="active"><a href="#"><i class="fa-solid fa-house"></i> Dashboard</a></li>
+            <li><a href="#" onclick="openModal('logFoodModal')"><i class="fa-solid fa-utensils"></i> Log Food</a></li>
+            <li><a href="#"><i class="fa-solid fa-calendar-alt"></i> Meal Plan</a></li>
+            <li><a href="#"><i class="fa-solid fa-user"></i> Profile</a></li>
+            <li><a href="#" id="logoutBtn"><i class="fa-solid fa-right-from-bracket"></i> Logout</a></li>
+        </ul>
+    </nav>
+
+    <main class="main-content">
+        <header class="top-header">
+            <div>
+                <h1 id="greeting">Hello, User!</h1>
+                <p class="subtitle">Here's your health summary for today.</p>
+            </div>
+            <div class="header-actions">
+                <button class="btn btn-primary" onclick="openModal('logFoodModal')">
+                    <i class="fa-solid fa-plus"></i> Add Food
+                </button>
+            </div>
+        </header>
+
+        <!-- Tip Section -->
+        <div class="glass-panel tip-panel">
+            <div class="tip-icon"><i class="fa-regular fa-lightbulb"></i></div>
+            <div class="tip-content">
+                <h3>Daily Health Tip</h3>
+                <p id="dailyTip">Loading your personalized tip...</p>
+            </div>
+        </div>
+
+        <div class="dashboard-grid">
+            <!-- Calorie Overview -->
+            <div class="glass-panel card-calories">
+                <h2>Calories</h2>
+                <div class="calorie-circle">
+                    <div class="circle-content">
+                        <span id="caloriesConsumed">0</span>
+                        <span class="unit">/ <span id="calorieGoal">2000</span> kcal</span>
+                    </div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="calorieProgress"></div>
+                </div>
+            </div>
+
+            <!-- Macros Overview -->
+            <div class="glass-panel card-macros">
+                <h2>Macronutrients</h2>
+                <div class="chart-container">
+                    <canvas id="macrosChart"></canvas>
+                </div>
+                <div class="macro-stats">
+                    <div class="stat"><span class="dot protein-dot"></span> Protein: <span id="proteinGrams">0</span>g</div>
+                    <div class="stat"><span class="dot carbs-dot"></span> Carbs: <span id="carbsGrams">0</span>g</div>
+                    <div class="stat"><span class="dot fats-dot"></span> Fats: <span id="fatsGrams">0</span>g</div>
+                </div>
+            </div>
+
+            <!-- Water Tracking -->
+            <div class="glass-panel card-water">
+                <h2>Water Intake</h2>
+                <div class="water-visual">
+                    <i class="fa-solid fa-droplet water-icon"></i>
+                    <h3 id="waterIntake">0 / 2000 ml</h3>
+                </div>
+                <div class="water-actions">
+                    <button class="btn btn-secondary" onclick="logWater(250)">+250ml</button>
+                    <button class="btn btn-secondary" onclick="logWater(500)">+500ml</button>
+                </div>
+            </div>
+
+            <!-- Recent Logs -->
+            <div class="glass-panel card-recent">
+                <h2>Today's Logs</h2>
+                <ul class="log-list" id="recentLogsList">
+                    <!-- Populated via JS -->
+                </ul>
+            </div>
+        </div>
+    </main>
+
+    <!-- Log Food Modal -->
+    <div id="logFoodModal" class="modal">
+        <div class="modal-content glass-panel">
+            <span class="close" onclick="closeModal('logFoodModal')">&times;</span>
+            <h2>Log Food</h2>
+            
+            <div class="search-container">
+                <input type="text" id="foodSearchInput" placeholder="Search for food..." class="input-field">
+                <button class="btn btn-icon" onclick="searchFood()"><i class="fa-solid fa-search"></i></button>
+            </div>
+            
+            <!-- Mock barcode/AI scan options -->
+            <div class="quick-actions">
+                <button class="btn btn-outline" onclick="mockScan('barcode')"><i class="fa-solid fa-barcode"></i> Scan Barcode</button>
+                <button class="btn btn-outline" onclick="mockScan('ai')"><i class="fa-solid fa-camera"></i> Auto Detect</button>
+            </div>
+
+            <div id="searchResults" class="search-results"></div>
+            
+            <div id="selectedFoodSection" style="display: none; margin-top: 20px;">
+                <h3 id="selectedFoodName"></h3>
+                <input type="hidden" id="selectedFoodId">
+                <div class="form-group">
+                    <label>Servings</label>
+                    <input type="number" id="servingsInput" value="1" step="0.5" class="input-field">
+                </div>
+                <div class="form-group">
+                    <label>Meal Type</label>
+                    <select id="mealTypeInput" class="input-field">
+                        <option>Breakfast</option>
+                        <option>Lunch</option>
+                        <option>Dinner</option>
+                        <option>Snack</option>
+                    </select>
+                </div>
+                <button class="btn btn-primary full-width" onclick="submitFoodLog()">Log It</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
